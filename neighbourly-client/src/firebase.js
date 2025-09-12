@@ -11,10 +11,6 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
-
-// Export auth instance if you need authentication
 export const auth = getAuth(app);
-
 export default app;

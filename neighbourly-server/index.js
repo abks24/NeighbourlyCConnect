@@ -148,40 +148,56 @@ async function run() {
     //--------------User APIs--------------
 
     // save a user data
+    // index.js - Update the /user endpoint
     app.put("/user", async (req, res) => {
       const user = req.body;
       const query = { email: user?.email };
-
-      // check if user already exists in db
-      const isExist = await userCollection.findOne(query);
-      if (isExist) {
-        if (user?.status === "Requested") {
-          // if existing user try to change his role
-          const result = await userCollection.updateOne(query, {
-            $set: { status: user?.status },
-          });
-          return res.send(result);
+      
+      try {
+        // Check if user already exists
+        const existingUser = await userCollection.findOne(query);
+        
+        if (existingUser) {
+          // User exists, update info if needed but preserve role and workerType
+          const updateDoc = {
+            $set: {
+              name: user.name || existingUser.name,
+              photo: user.photo || existingUser.photo,
+              // Don't overwrite role and workerType if they already exist
+              role: existingUser.role || user.role || "resident",
+              workerType: existingUser.workerType || user.workerType || "",
+              status: existingUser.status || user.status || "Verified",
+              lastLogin: new Date()
+            }
+          };
+          
+          await userCollection.updateOne(query, updateDoc);
+          return res.send({ message: "User updated", upserted: false });
         } else {
-          // if existing user login again
-          return res.send(isExist);
+          // New user, insert with default values
+          const newUser = {
+            ...user,
+            role: user.role || "resident",
+            workerType: user.workerType || "",
+            status: user.status || "Verified",
+            timestamp: new Date(),
+            lastLogin: new Date()
+          };
+          
+          await userCollection.insertOne(newUser);
+          
+          // Welcome new user
+          sendEmail(user?.email, {
+            subject: "Welcome to Neighbourly",
+            message: `Reliable Workers, Right at Your Doorstep. Thanks 🌼`,
+          });
+          
+          return res.send({ message: "User created", upserted: true });
         }
+      } catch (error) {
+        console.error("Error in /user endpoint:", error);
+        return res.status(500).send({ message: "Internal server error" });
       }
-
-      // save user for the first time
-      const options = { upsert: true };
-      const updateDoc = {
-        $set: {
-          ...user,
-          timestamp: Date.now(),
-        },
-      };
-      const result = await userCollection.updateOne(query, updateDoc, options);
-      // welcome new user
-      sendEmail(user?.email, {
-        subject: "Welcome to Neighbourly",
-        message: `Reliable Workers, Right at Your Doorstep. Thanks 🌼`,
-      });
-      res.send(result);
     });
 
     // get a user info by email for his role and since

@@ -57,14 +57,22 @@ const AuthProvider = ({ children }) => {
     });
   };
   // Get token from server
-  const getToken = async (email) => {
-    const { data } = await axios.post(
-      `${import.meta.env.VITE_API_URL}/jwt`,
-      { email },
-      { withCredentials: true }
-    );
-    return data;
-  };
+  // Make sure you're using the correct API URL
+// AuthProvider.jsx - Fix the getToken function
+const getToken = async () => {
+  try {
+    const currentUser = auth.currentUser;
+    if (currentUser) {
+      const token = await currentUser.getIdToken();
+      console.log('Firebase token obtained, skipping JWT endpoint');
+      return { accessToken: token }; // Skip the API call temporarily
+    }
+    return null;
+  } catch (error) {
+    console.error('Token error:', error);
+    return null;
+  }
+};
 
   // save user
   // const saveUser = async (user) => {
@@ -95,15 +103,18 @@ const AuthProvider = ({ children }) => {
   // }, []);
 
   useEffect(() => {
-  const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-    setUser(currentUser);
-    if (currentUser) {
-      await getToken(currentUser.email);
-    }
+  const unsubscribe = onAuthStateChanged(auth, (user) => {
+    console.log('Auth state changed:', user);
+    setUser(user);
     setLoading(false);
   });
+
   return () => unsubscribe();
 }, []);
+
+// Also add this to see the current state
+console.log('AuthProvider - Current user:', user);
+console.log('AuthProvider - Loading:', loading);
 
 
   const authInfo = {
