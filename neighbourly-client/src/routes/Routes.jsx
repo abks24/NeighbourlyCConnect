@@ -20,6 +20,12 @@ import FAQ from "../components/FAQ/FAQ";
 import PrivacyPolicy from "../pages/PrivacyPolicy/PrivacyPolicy";
 import TermsAndConditions from "../components/TermsAndConditions/TermsAndConditions";
 import CookiePolicy from "../components/CookiePolicy/CookiePolicy";
+import WorkersList from "../pages/Workers/WorkersList";
+import BookWorker from "../pages/Workers/BookWorker";
+// In your routes file
+import Services from '../components/Services/Services';
+
+
 
 export const router = createBrowserRouter([
   {
@@ -67,6 +73,19 @@ export const router = createBrowserRouter([
         path: "/cookie-policy",
         element: <CookiePolicy />,
       },
+      {
+        path: "/workers",
+        element: <WorkersList />,
+      },
+      {
+        path: "/book-worker/:id",
+        element: <BookWorker />,
+      },
+      // Add this to your routes array
+      {
+        path: '/services',
+        element: <Services />,
+      }
     ],
   },
 
@@ -92,11 +111,7 @@ export const router = createBrowserRouter([
       // Worker Routes
       {
         index: true,
-        element: (
-          <PrivateRoute>
-            <Profile />
-          </PrivateRoute>
-        ),
+        element: <Profile />, // Remove nested PrivateRoute since parent is already protected
       },
       {
         path: "on-progress",

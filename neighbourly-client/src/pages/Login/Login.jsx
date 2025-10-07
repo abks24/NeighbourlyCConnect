@@ -13,7 +13,7 @@ const Login = () => {
   const location = useLocation();
 
   const from = location?.state || "/";
-  const { signInWithGoogle, signIn, loading, setLoading, resetPassword } =
+  const { signInWithGoogle,signInWithGoogleAndSave, signIn, loading, setLoading, resetPassword } =
     useAuth();
 
   //react hook form
@@ -61,15 +61,19 @@ const Login = () => {
   };
 
   // hangle google signin
+  // Login.jsx - Replace the handleGoogleSignIn function
   const handleGoogleSignIn = async () => {
     try {
-      await signInWithGoogle();
-
-      navigate("/");
-      toast.success("Sign Up Successfull!");
+      setLoading(true);
+      await signInWithGoogleAndSave();
+      
+      navigate(from);
+      toast.success("Sign In Successfull!");
     } catch (err) {
-      // console.log(err);
-      toast.success(err.message);
+      console.log(err);
+      toast.error(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 

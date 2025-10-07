@@ -239,6 +239,15 @@ const Profile = () => {
               <div className="flex bg-gray-50">
                 <div className="text-center w-1/2 p-4 hover:bg-gray-100 cursor-pointer"></div>
               </div>
+
+              {/* Display worker type if the user is a worker */}
+              {user?.role === "worker" && (
+                <div className="mt-4 text-center">
+                  <span className="text-gray-500 text-sm">
+                    Worker Type: {user?.workerType}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </div>
